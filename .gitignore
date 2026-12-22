@@ -102,3 +102,8 @@ dist
 
 # TernJS port file
 .tern-port
+
+# Amplify Gen 3
+.amplify/
+.secrets/
+amplify.local.json

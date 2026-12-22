@@ -1,39 +1,51 @@
 import { UserActionTypes } from "./user.types";
+import { backend } from "../../backend";
 
-import axios from "axios";
-// import setAuthToken from "../../utils/set-authToken";
+const toUser = (u) => ({ _id: u.id, name: u.name, email: u.email });
 
-export const registerUser = (user) => (dispatch) => {
-  axios
-    .post("api/v1/user/register", user)
-    .then((res) => console.log(res))
-    .catch((err) => console.log(err));
+// Create an account. Signs the user in right away when no email verification is required.
+export const registerUser = (user) => async (dispatch) => {
+  const { data, error } = await backend().auth.signUp.email({
+    email: user.email,
+    password: user.password,
+    name: user.name,
+  });
+  if (error) {
+    alert(error.message || "Sign up failed");
+    return;
+  }
+  if (data && data.session) {
+    dispatch(setCurrentUser(toUser(data.session.user)));
+  } else {
+    alert("Account created. Check your email to verify it, then sign in.");
+  }
 };
 
-// Login - Get User Token
-export const loginUser = (user, history) => (dispatch) => {
-  axios
-    .post(`/api/v1/user/login`, user)
-    .then((res) => {
-      // save token
-      const { token, user } = res.data;
-
-      // set token to headers
-      localStorage.setItem("jwtToken", token);
-      // set token to headers
-      //   setAuthToken(token);
-      //   const decoded = jwt_decode(token);
-      //   console.log(history);
-
-      // set current user in redux store
-      dispatch(setCurrentUser(user));
-      history.push("/shop");
-    })
-    .catch((err) => console.log(err));
+// Login
+export const loginUser = (user, history) => async (dispatch) => {
+  const { data, error } = await backend().auth.signIn.email({
+    email: user.email,
+    password: user.password,
+  });
+  if (error) {
+    alert(error.message || "Sign in failed");
+    return;
+  }
+  const session = data && data.session;
+  if (session) {
+    dispatch(setCurrentUser(toUser(session.user)));
+    history.push("/shop");
+  }
 };
 
-// set looged in user
+// Restore the session on page load
+export const loadCurrentUser = () => async (dispatch) => {
+  const { data } = await backend().auth.getSession();
+  const session = data && data.session;
+  dispatch(setCurrentUser(session ? toUser(session.user) : null));
+};
 
+// set logged in user
 export const setCurrentUser = (user) => {
   return {
     type: UserActionTypes.SET_CURRENT_USER,
@@ -42,8 +54,7 @@ export const setCurrentUser = (user) => {
 };
 
 // set logged out user
-
-export const logoutUser = () => (dispatch) => {
-  localStorage.removeItem("jwtToken");
+export const logoutUser = () => async (dispatch) => {
+  await backend().auth.signOut();
   dispatch(setCurrentUser(null));
 };

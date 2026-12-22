@@ -1,15 +1,6 @@
-const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
+const { query } = require("../database/connection");
 
-// Create Schema
-const CategorySchema = new Schema({
-  id: {
-    type: Schema.Types.ObjectId,
-  },
-  name: {
-    type: String,
-    required: true,
-  },
-});
+const findAll = async () =>
+  (await query('SELECT id AS "_id", id, route_name AS name FROM categories ORDER BY id')).rows;
 
-module.exports = Category = mongoose.model("category", CategorySchema);
+module.exports = { findAll };

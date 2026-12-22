@@ -12,7 +12,7 @@ router.post("/register", async (req, res) => {
     return res.status(400).send(error.details[0].message);
   }
 
-  const isUserExist = await User.findOne({ email: req.body.email });
+  const isUserExist = await User.findByEmail(req.body.email);
   if (isUserExist) {
     return res.status(400).send("user exist");
   }
@@ -25,13 +25,11 @@ router.post("/register", async (req, res) => {
     password: hashPassword,
   };
 
-  const user = new User(newUser);
-
   try {
-    await user.save();
+    const user = await User.create(newUser);
     res.status(200).send({ user: user._id });
   } catch (error) {
-    res.status(400).send(error);
+    res.status(400).send(error.message);
   }
 });
 
@@ -40,7 +38,7 @@ router.post("/login", async (req, res) => {
   if (error) {
     return res.status(400).send(error.details[0].message);
   }
-  const isUserExist = await User.findOne({ email: req.body.email });
+  const isUserExist = await User.findByEmail(req.body.email);
 
   if (!isUserExist) {
     return res.status(400).send({ msg: "user does not exist" });
