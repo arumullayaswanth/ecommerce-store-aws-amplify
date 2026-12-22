@@ -1,0 +1,7 @@
+{
+    "name": "ecommerce-store",
+    "private": true,
+    "scripts": {
+        "dev": "cd frontend && npm start"
+    }
+}

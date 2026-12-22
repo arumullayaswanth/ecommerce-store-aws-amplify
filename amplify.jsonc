@@ -15,8 +15,31 @@
     "auth": {
       "appName": "ecommerce-store",
       "emailAndPassword": {
-        "enabled": true
+        "enabled": true,
+        "requireEmailVerification": true
       }
     }
   }
 }
+// {
+//   "name": "ecommerce-store",
+//   "spa_fallback": "/index.html",
+//   "env": {
+//     "production": {},
+//     "preview": {}
+//   },
+//   // The React app lives in frontend/; migrations/ sits beside this file.
+//   "deploy": {
+//     "install": "cd frontend && npm ci",
+//     "build": "cd frontend && npm run build",
+//     "output_directory": "frontend/build"
+//   },
+//   "backend": {
+//     "auth": {
+//       "appName": "ecommerce-store",
+//       "emailAndPassword": {
+//         "enabled": true
+//       }
+//     }
+//   }
+// }
