@@ -1,0 +1,3 @@
+# Keep migrations byte-identical on every OS. Amplify records each applied
+# migration's checksum, so a line-ending change would fail the next deploy.
+*.sql text eol=lf
